@@ -8,8 +8,10 @@ import {
   redirectOnSoftError,
   RouteCreator,
   RouteRegistrator,
+  withoutHiddenTraitNodes,
 } from "../pkg"
 import { UserAuthCard } from "@ory/elements-markup"
+import { URLSearchParams } from "url"
 
 // A simple express handler that shows the registration screen.
 export const createRegistrationRoute: RouteCreator =
@@ -22,6 +24,7 @@ export const createRegistrationRoute: RouteCreator =
       after_verification_return_to,
       login_challenge,
       organization,
+      identity_schema = "",
     } = req.query
     const { frontend, kratosBrowserUrl, logoUrl, extraPartials } =
       createHelpers(req, res)
@@ -29,6 +32,7 @@ export const createRegistrationRoute: RouteCreator =
     const initFlowQuery = new URLSearchParams({
       ...(return_to && { return_to: return_to.toString() }),
       ...(organization && { organization: organization.toString() }),
+      ...(identity_schema && { identity_schema: identity_schema.toString() }),
       ...(after_verification_return_to && {
         after_verification_return_to: after_verification_return_to.toString(),
       }),
@@ -62,17 +66,21 @@ export const createRegistrationRoute: RouteCreator =
     frontend
       .getRegistrationFlow({ id: flow, cookie: req.header("Cookie") })
       .then(({ data: flow }) => {
+        // Strip trait inputs we never want on this page (e.g. traits.gridUser.*)
+        // so they are not in the HTML. The traits stay in the identity schema.
+        flow.ui.nodes = withoutHiddenTraitNodes(flow.ui.nodes)
+
         // Render the data using a view (e.g. Jade Template):
         const initLoginQuery = new URLSearchParams({
           return_to:
             (return_to && return_to.toString()) || flow.return_to || "",
+          ...(flow.identity_schema && {
+            identity_schema: flow.identity_schema.toString(),
+          }),
+          ...(flow.oauth2_login_request?.challenge && {
+            login_challenge: flow.oauth2_login_request.challenge,
+          }),
         })
-        if (flow.oauth2_login_request?.challenge) {
-          initLoginQuery.set(
-            "login_challenge",
-            flow.oauth2_login_request.challenge,
-          )
-        }
 
         res.render("registration", {
           nodes: flow.ui.nodes,

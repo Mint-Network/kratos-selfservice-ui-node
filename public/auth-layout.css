@@ -41,16 +41,3 @@ form[data-testid="login-flow"] {
   padding-bottom: 1rem !important;
   margin-bottom: 1rem !important;
 }
-
-div[data-testid="node/input/traits.gridUser.userName"] {
-  display: none !important;
-}
-
-div[data-testid="node/input/traits.gridUser.org"] {
-  display: none !important;
-}
-
-div[data-testid="node/input/traits.gridUser.password"] {
-  display: none !important;
-}
-
