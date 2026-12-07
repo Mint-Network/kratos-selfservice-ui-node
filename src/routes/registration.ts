@@ -8,6 +8,7 @@ import {
   redirectOnSoftError,
   RouteCreator,
   RouteRegistrator,
+  withoutHiddenTraitNodes,
 } from "../pkg"
 import { UserAuthCard } from "@ory/elements-markup"
 import { URLSearchParams } from "url"
@@ -65,6 +66,10 @@ export const createRegistrationRoute: RouteCreator =
     frontend
       .getRegistrationFlow({ id: flow, cookie: req.header("Cookie") })
       .then(({ data: flow }) => {
+        // Strip trait inputs we never want on this page (e.g. traits.gridUser.*)
+        // so they are not in the HTML. The traits stay in the identity schema.
+        flow.ui.nodes = withoutHiddenTraitNodes(flow.ui.nodes)
+
         // Render the data using a view (e.g. Jade Template):
         const initLoginQuery = new URLSearchParams({
           return_to:

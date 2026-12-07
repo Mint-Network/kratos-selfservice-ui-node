@@ -13,6 +13,7 @@ import { AxiosError } from "axios"
 import { NextFunction, Response } from "express"
 import { UnknownObject } from "express-handlebars/types"
 
+export * from "./hidden_traits"
 export * from "./logger"
 export * from "./middleware"
 export * from "./route"
